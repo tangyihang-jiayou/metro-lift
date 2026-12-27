@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#149cee" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="description"
+      content="假如上海地铁涨价，牛马决定自己拉车。保住三块钱，冲到陆家嘴！原创脑洞小游戏，纯属虚构。"
+    />
+    <meta property="og:title" content="地铁涨价？我自己拉！" />
+    <meta property="og:description" content="上海牛马专线 · 你能保住几块钱？" />
+    <meta property="og:image" content="https://tangyihang-jiayou.github.io/metro-lift/assets/cover.jpg" />
+    <link rel="icon" href="assets/icon.png" />
+    <link rel="preload" href="assets/logo.webp" as="image" />
+    <link rel="preload" href="assets/hero.webp" as="image" />
+    <title>地铁涨价？我自己拉！ · 上海牛马专线</title>
+    <style>
+      @font-face {
+        font-family: Hei;
+        src: url(assets/fonts/hei.woff2) format('woff2');
+        font-weight: 900;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: Race;
+        src: url(assets/fonts/race.woff2) format('woff2');
+        font-weight: 900;
+        font-style: italic;
+        font-display: swap;
+      }
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      html,
+      body,
+      main {
+        position: fixed;
+        inset: 0;
+        margin: 0;
+        overflow: hidden;
+        overscroll-behavior: none;
+        touch-action: none;
+        color: #0a1026;
+        background: #1facfc;
+        font:
+          900 18px Hei,
+          system-ui,
+          sans-serif;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        outline: 0;
+      }
+      #controls {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      button {
+        pointer-events: auto;
+        position: absolute;
+        cursor: pointer;
+        border: 0;
+        border-radius: 8px;
+        color: transparent;
+        background: transparent;
+        font-size: 0;
+        touch-action: none;
+      }
+      button:focus-visible {
+        outline: 3px dashed white;
+        outline-offset: 4px;
+      }
+      #safe {
+        position: absolute;
+        pointer-events: none;
+        top: env(safe-area-inset-top);
+        left: env(safe-area-inset-left);
+        right: env(safe-area-inset-right);
+        bottom: env(safe-area-inset-bottom);
+      }
+      #load {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-content: center;
+        text-align: center;
+        background: radial-gradient(ellipse at center, #a2f5ff, #129aff);
+        gap: 24px;
+      }
+      #load img {
+        width: min(80vw, 60vh);
+        animation: pop 0.65s alternate ease-in-out infinite;
+      }
+      @keyframes pop {
+        to {
+          transform: scale(1.04) rotate(-2deg);
+        }
+      }
+      #save {
+        position: absolute;
+        inset: 0;
+        background: #070c26df;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-flow: column;
+        gap: 14px;
+        z-index: 2;
+      }
+      #save img {
+        width: min(88vw, 37vh);
+        max-height: 76vh;
+        border-radius: 4px;
+        user-select: auto;
+        -webkit-user-select: auto;
+        -webkit-touch-callout: default;
+        box-shadow: 0 8px 25px #0009;
+      }
+      #save div {
+        display: flex;
+        gap: 12px;
+      }
+      #save a,
+      #save button {
+        padding: 10px 16px;
+        display: inline-block;
+        background: #ffdf25;
+        color: #121323;
+        font-size: 16px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 900;
+        position: relative;
+      }
+      #save button {
+        background: white;
+      }
+      #save p {
+        margin: 0;
+        font-size: 14px;
+        color: white;
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <canvas
+        id="game"
+        aria-label="地铁涨价？我自己拉！点击或按空格起跳，空中再按二段跳，躲避收费牌。按 P 暂停。"
+      ></canvas>
+      <div id="safe"></div>
+      <div id="controls"></div>
+      <div id="load"><img src="assets/logo.webp" alt="地铁涨价？我自己拉！" /><span>正在给牛马套绳…</span></div>
+      <div id="save" role="dialog" aria-label="保存战绩" hidden>
+        <img alt="我的牛马专线车票" />
+        <p>长按图片即可保存到相册</p>
+        <div><button>返回</button><a download="牛马专线车票.png">下载车票</a></div>
+      </div>
+    </main>
+    <script defer src="city.js"></script>
+    <script defer src="train.js"></script>
+    <script defer src="audio.js"></script>
+    <script defer src="run.js"></script>
+    <script defer src="runner.js"></script>
+    <script defer src="game.js"></script>
+  </body>
+</html>
