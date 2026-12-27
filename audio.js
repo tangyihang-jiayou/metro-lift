@@ -24,8 +24,11 @@
       .then((response) => (response.ok ? response.arrayBuffer() : null))
       .catch(() => null);
   }
-  const score = preload('overtime.mp3');
-  const whinnyFile = preload('whinny.mp3');
+  let score, whinnyFile;
+  function prepare() {
+    if (!score) score = preload('overtime.mp3');
+    if (!whinnyFile) whinnyFile = preload('whinny.mp3');
+  }
 
   async function decode(data, volume, loop) {
     // Local files cannot normally be fetched. Keep the double-click build audible.
@@ -43,6 +46,7 @@
 
   let ready;
   function unlock() {
+    prepare();
     if (!ctx) {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
       if (!AudioContext) return;
@@ -305,5 +309,5 @@
     }
   }
 
-  window.SFX = { unlock, setMuted, play, music, stream };
+  window.SFX = { prepare, unlock, setMuted, play, music, stream };
 })();

@@ -59,12 +59,28 @@
   let mute = get('mute', false),
     best = get('best', 0);
   SFX.setMuted(mute);
-  const load = async (key) => {
+  // Low-bandwidth first paint. Only swap a sprite when its sharper version is decoded.
+  async function load(key, quick = false) {
     const im = new Image();
-    im.src = 'assets/' + key + (key === 'qr' ? '.png' : '.webp');
-    art[key] = im;
+    im.src = 'assets/' + (quick ? 'quick/' : '') + key + (key === 'qr' ? '.png' : '.webp');
     await im.decode();
-  };
+    art[key] = im;
+  }
+  function refine() {
+    const ready = load('boss', true)
+      .catch(() => load('boss'))
+      .catch(() => {});
+    SFX.prepare();
+    if (!navigator.connection?.saveData) {
+      const large = canvas.width > 590;
+      if (large) {
+        load('logo').catch(() => {});
+        load('hero').catch(() => {});
+        load('faces').catch(() => {});
+      }
+      if (canvas.width > 900) ready.then(() => load('boss')).catch(() => {});
+    }
+  }
   function resize() {
     const r = canvas.getBoundingClientRect(),
       e = safe.getBoundingClientRect();
@@ -763,6 +779,11 @@
       bx -= clamp(r.age * 4) * min(W * 0.16, 87);
     }
     ellipse(bx, floor, sz * 0.42, 12, '#08062680');
+    if (!art.boss) {
+      // A gate stays playable even if the last image cannot be downloaded.
+      gate({ h: 196, high: false, name: '出站费', value: TAPS - r.taps }, bx);
+      return;
+    }
     sprite('boss', bx, by, sz, won ? r.age * 7 : punch * 0.1 + sin(time * 8) * 0.024);
     if (punch > 0) {
       const x = bx - sz * 0.39,
@@ -1258,15 +1279,14 @@
     requestAnimationFrame(frame);
   }
   resize();
-  Promise.all([
-    ...'logo hero faces boss qr'.split(' ').map(load),
-    document.fonts.load('900 20px Hei').catch(() => {}),
-    document.fonts.load('italic 900 20px Race').catch(() => {}),
-  ])
+  document.fonts.load('900 20px Hei').catch(() => {});
+  document.fonts.load('italic 900 20px Race').catch(() => {});
+  Promise.all([...['logo', 'hero', 'faces'].map((key) => load(key, true).catch(() => load(key))), load('qr')])
     .then(() => {
       resize();
       draw();
       $('#load').hidden = true;
+      refine();
       requestAnimationFrame(frame);
     })
     .catch((error) => {
